@@ -1,8 +1,8 @@
 ---
 title: "PCA for Selectet Feature"
 output:
-  word_document: default
-  html_notebook: default
+word_document: default
+html_notebook: default
 ---
 #Features Setting
 
@@ -39,12 +39,9 @@ sortedX=X[with(X, order(-X[4])), ]
 require(MASS)
 require(rrcovHD)
 
-par(mfrow=c(2,2)) #four-in-one chart
-
-
 #PCA based on different numbers of first best features.
-
-for(firstbest in c(2,100,500,4500)){
+par(mfrow=c(2,2)) #four-in-one chart
+for(firstbest in c(2,100,500)){  #c(2,100,500,4500)
 x1=mvrnorm(200,sortedX$mu1[1:firstbest],
            diag(sortedX$sigma[1:firstbest]))
 x2=mvrnorm(200,sortedX$mu2[1:firstbest],
