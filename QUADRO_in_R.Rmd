@@ -1,0 +1,479 @@
+---
+title: "QUADRO in R"
+output: html_notebook
+Author: Alireza Ghorbani
+Date: April 02, 2016
+---
+
+
+R code for QUADRO
+
+
+```{r}
+phi = function(X,Xm,alpha){
+  #PHI(X,Xm,alpha)
+  #\sum phi((alpha(Xi-Xm)) 
+  #phi(x) = log(1+x+x^2/2) if x\ge 0
+  #       = log(1-x+x^2/2) if x\le 0
+  
+  Y = alpha*(X-Xm);
+  phi = sum((Y>=0)*log(1 + Y + Y^2/2) - (Y<0)*log(1-Y+Y^2/2))
+  return(phi)
+}
+```
+
+
+```{r}
+grad = function( X,Xm,alpha ){
+  
+  #JAC Summary of this function goes here
+  #   Detailed explanation goes here
+
+  Y = alpha*(X-Xm);
+  grad = sum((Y>=0)*(-alpha*(1+Y)/(1+Y+Y^2/2)) 
+             + (Y<0)*(-alpha*(1-Y)/(1-Y+Y^2/2)))
+
+  return(grad)
+}
+```
+
+
+
+```{r}
+ Catoni = function(X){
+  #CATONI Return the Catoni's M estimator
+  v = 3*var(X) #(max(X)-mean(X))^2;
+  n = length(X)
+  Xm   = mean(X) 
+  delta = 0.05 
+  alpha = sqrt( 2*log(1/delta)/(n*(v + 2 * v * log(1/delta)/
+                                     (n-2*log(1/delta))))) 
+  fval = phi(X,Xm,alpha)
+
+
+  tol = 1e-8
+  iter = 1
+  itermax = 1000
+  while (abs(fval) > tol && iter < itermax){
+    gradi = grad(X,Xm,alpha); #gradient
+    Xm = Xm - fval/gradi
+    
+    fval = phi(X,Xm,alpha)
+    iter = iter + 1
+  }
+  return(Xm)
+}
+```
+
+
+```{r}
+Const = function(Omega,delta,Sigma1,Sigma2,mu1,mu2,pi1,pi2){
+  L1 = sum(diag(Omega%*%Sigma1%*%Omega%*%Sigma1)) +
+  2*(Omega%*%mu1-delta)%*%Sigma1%*%(Omega%*%mu1-delta) 
+  L2 = sum(diag(Omega%*%Sigma2%*%Omega%*%Sigma2)) +
+  2*(Omega%*%mu2-delta)%*%Sigma2%*%(Omega%*%mu2-delta)
+  M = - mu1%*%Omega%*%mu1 + mu2%*%Omega%*%mu2 +
+  2*(mu1 - mu2)%*%delta - sum(diag(Omega*(Sigma1-Sigma2)))
+
+  component1 = M/sqrt(L1);
+  component2 = M/sqrt(L2);
+  Gamma1 = (4*sum(diag((Omega%*%Sigma1)^3))+
+              12*sum(diag((Omega%*%mu1-delta)%*%(Omega%*%mu1-delta)%*%
+              Sigma1%*%Omega%*%Sigma1)))/3/(2*sum(diag((Omega%*%Sigma1)^2))+
+              4*(Omega%*%mu1-delta)%*%Sigma1%*%(Omega%*%mu1-delta))^1.5
+  Gamma2 = (4*sum(diag((Omega%*%Sigma2)^3))+
+              12*sum(diag((Omega%*%mu2-delta)%*%(Omega%*%mu2-delta)%*%
+              Sigma2%*%Omega%*%Sigma2)))/3/(2*sum(diag((Omega%*%Sigma2)^2))+
+              4*(Omega%*%mu2-delta)%*%Sigma2%*%(Omega%*%mu2-delta))^1.5
+  minerrsum = 1;
+  tchoice = 0:0.001:1;
+  errsum = matrix(0, nrow = length(tchoice), ncol = 1)
+  finalt = 0.5;
+  for (i in 1:length(tchoice)){
+    t = tchoice(i);
+    errsum[i] = pi1*normcdf(-(1-t)*component1) + pi2*normcdf(-t*component2);
+    errsum[i] = errsum(i) +
+      Gamma1*(1-(1-t)^2*component1^2)*normpdf((1-t)*component1) +
+      Gamma2* (1-t^2*component2^2)*normpdf(t*component2)
+    if (errsum(i) < minerrsum){
+      minerrsum = errsum(i);
+    }
+  }
+  finalt = t;
+  return(finalt)
+}
+```
+
+
+
+
+```{r}
+Rayleighq = function(w,delta,mu1,mu2,Sigma1,Sigma2,gammad,pi){
+  M = - t(mu1)%*%w%*%mu1 + t(mu2)%*%w%*%mu2 + 2*(t(mu1)-t(mu2))%*%delta 
+  - sum(diag(w%*%(Sigma1-Sigma2)))
+  L1 = 2*(1+gammad)*sum(diag(w%*%Sigma1%*%w%*%Sigma1))
+  + gammad*(sum(diag(w*Sigma1)))^2
+  + 4*t(w%*%mu1-delta)%*%Sigma1%*%(w%*%mu1-delta)
+  L2 = 2*(1+gammad)*sum(diag(w*Sigma2*w*Sigma2)) 
+  + gammad*(sum(diag(w*Sigma2)))^2 +
+  4*t(w%*%mu2-delta)%*%Sigma2%*%(w%*%mu2-delta)
+  denom = pi*L1+(1-pi)*L2;
+  if (denom ==0){
+    quotient = 0
+  } else {
+    quotient = M^2/denom
+  }
+return(quotient)
+}
+```
+
+
+
+
+
+
+
+this my code
+
+
+```{r}
+QuadLasso=function(A,b)
+{
+  require(matrixcalc)
+  if (is.positive.definite(A)==TRUE){    
+    warning("A is not a positive definite matrix")
+  }
+  if (is.symmetric.matrix(A)!=TRUE){    
+    warning("A is not a symmetric matrix")
+  } 
+  if (dim(A)[1]!=length(b)){    
+    warning("matrix A does not agree with vector b")
+  }
+  
+  p=dim(A)[1]
+  
+  bigA=rbind(cbind(A,-A),cbind(-A,A))
+  require(Matrix)
+  Dmat=as.matrix(nearPD(bigA)$mat)
+  dvecp= cbind(t(b),-t(b))
+  Amat = diag(2*p)
+  
+  lambdas=c(seq(0,2,by=0.1),seq(2.5,10002,by=250),seq(10002,2000002,by=50000))
+  nLambda=length(lambdas)
+  
+  betaHatPathQP=matrix(NaN,p,nLambda)
+  
+  require(quadprog)
+  for (i in 1:nLambda){
+    
+    dvec= rep(lambdas[i],2*p)
+    dvec= dvec - dvecp
+    
+    thetaHatQP=as.vector(solve.QP(Dmat, dvec, Amat)$solution)
+    
+    betaHatPathQP[,i]=thetaHatQP[1:p]-thetaHatQP[(p+1):(2*p)]
+  }
+  lam=c()
+  for(i in 1:nLambda ){lam[i]=sum(betaHatPathQP[,i]==0)}
+  best=min(which(lam==max(lam)))
+  betaHatQP=betaHatPathQP[,best]
+  return(betaHatQP)
+}
+
+```
+
+```{r}
+#Stat
+library(flare)
+library(smart)# for TCE function
+
+#Required Functions
+#h = function(y){sign(y)*log(1+abs(y)+y^2/2)}
+h = function(x) {ifelse(x>=1,log(2),ifelse(x>=0,
+     -log(1-x+x^2/2),ifelse(x>-1,log(1 + x + x^2/2),-log(2))))}
+crit1 = function(theta) sum(h(ad1*(x11-theta)))
+crit2 = function(theta) sum(h(ad2*(x22-theta)))
+
+#Stat
+stat=function(x,y,Dist,quadro0,para){
+
+  if (min(y)==0){
+    y=y+1
+  }
+  x1 = x[y==1,]
+  x2 = x[y==2,]
+  n1 = dim(x1)[1]
+  n2 = dim(x2)[1]
+  n = dim(x)[1]
+  d = dim(x)[2]
+  
+  if(Dist=='Normal' || quadro0==1 ){
+    
+    #Mean
+    mu1=as.matrix(colMeans(x1))
+    mu2=as.matrix(colMeans(x2))
+    
+    #Covariance
+    Sigma1=cov(x1)
+    Sigma2=cov(x2)
+  }
+  
+  
+  if( (Dist=='t'|| Dist=='unkhown') && quadro0==0){
+    
+    #Mean
+    x11=x1
+    x22=x2
+    v1=max(diag(cov(x11)))
+    v2=max(diag(cov(x22)))
+    dE=runif(100);deltaE=sample(1,which(dE>(1/exp(n-2))))
+    ad1=((2*log(1/deltaE))/(n*(v1+(2*v1*log(1/deltaE))/
+                               (n-2*log(1/deltaE)))))
+    ad2=((2*log(1/deltaE))/(n*(v2+(2*v2*log(1/deltaE))/
+                               (n-2*log(1/deltaE)))))
+    est1=c();est2=c()
+    for (i in 1:(dim(x)[2])) {
+    est1[i] = uniroot(crit1,c(min(x1[,i]), max(x1[,i])))$root
+    est2[i] = uniroot(crit2,c(min(x2[,i]), max(x2[,i])))$root
+    }
+    mu1=est1
+    mu2=est2
+    
+    #Covariance
+    # First finding diagonal matrix D
+    x11=x1^2
+    x22=x2^2
+    v1=max(diag(cov(x11)))
+    v2=max(diag(cov(x22)))
+    dE=runif(100);delta=sample(1,which(dE>(1/exp(n-2))))
+    ad1=((2*log(1/deltaE))/(n*(v1+(2*v1*log(1/deltaE))/
+                                (n-2*log(1/deltaE)))))
+    ad2=((2*log(1/deltaE))/(n*(v2+(2*v2*log(1/deltaE))/
+                                (n-2*log(1/deltaE)))))
+    for (i in 1:(dim(x)[2])) {
+      est1[i] = uniroot(crit1,c(min(x1[,i]), max(x1[,i])))$root
+      est2[i] = uniroot(crit2,c(min(x2[,i]), max(x2[,i])))$root
+    }
+    eta1=est1
+    eta2=est2
+    D1=diag(eta1-mu1^2)
+    D2=diag(eta2-mu2^2)
+    
+    #Next finding correlation Matrix C
+    C1=TCE(x1,method="kendall")$path[[1]]
+    C2=TCE(x2,method="kendall")$path[[1]]
+    Sigma1=as.matrix(nearPD(D1%*%C1%*%D1)$mat)
+    Sigma2=as.matrix(nearPD(D2%*%C2%*%D2)$mat)
+  }
+  
+  #gamma
+  if(Dist=='Normal'){
+    gamma=0
+  }
+  if(Dist=='t'){
+    gamma=2/(para$df-4)
+  }
+  if(Dist=='unkhown'){
+    CLIME1=sugm(x1,method = "clime",sym = "or")
+    CLIME2=sugm(x1,method = "clime",sym = "or")
+    CLIME=(CLIME1$path[[5]]+CLIME1$path[[5]])/2
+    G=0
+    for(i in 1:n){
+      G<-(t(x[i,]-mu1)%*%CLIME%*%(x[i,]-mu1))+G}
+    gamma1=max(((1/(n*d*(d+2)))*G)-1,0)
+    G=0
+    for(i in 1:n){
+      G<-(t(x[i,]-mu2)%*%CLIME%*%(x[i,]-mu2))+G}
+    gamma2=max(((1/(n*d*(d+2)))*G)-1,0)
+    gamma=(gamma1+gamma2)/2
+    }
+
+  return(list(d,n1,n2,n,mu1,mu2,Sigma1,Sigma2,gamma))
+}
+```
+
+```{r}
+#QUADRO core for estimation of parameters
+
+#Required Packages
+library(pracma)
+library(MASS)
+library(Matrix)
+library(mnormt)
+library(psych)
+library(stats)
+library(e1071)
+library(glmnet)
+library(matrixcalc)
+library(expm)
+
+
+#Required Functions
+sym = function(x){(x+t(x))/2}
+S<-function(x,a){sprime=abs(x)-a; sprime[sprime<0]=0
+return(sprime*sign(x))}
+Threshold=function(t){
+    pi*(pnorm((1-t)*(M/sqrt(L1)), lower.tail = F))+
+    (1-pi)*(pnorm(t*(M/sqrt(L2)), lower.tail = F))}
+
+#QUADRO core
+quadroCore=function(mu1,mu2,Sigma1,Sigma2,para){
+  d=para$d
+  pi=para$pi
+  epsilon=para$epsilon
+  gamma=para$gamma
+  kappa=para$kappa
+  lambda1=para$lambda1
+  lambda2=para$lambda2
+  
+  
+  taum = 4*(1+gamma)*(Sigma1%*%Sigma1+kappa*(Sigma2%*%Sigma2))+
+    2*gamma*(Sigma1%*%Sigma1+(kappa*Sigma2%*%Sigma2))+
+    4*sym(Sigma1%*%mu1%*%t(mu1)+kappa*(Sigma2%*%mu2%*%t(mu2)))
+  tau=0
+  for (i in 1:d){
+    for(j in i:d){
+      tau=tau+taum[i,j]
+    }
+  }
+  
+  #Main Algorithm for finding Coefitients
+ 
+  Omega<-matrix(0,nr =dim(x)[2], nc = dim(x)[2] ) 
+  delta<-matrix(0,nr =dim(x)[2], nc = 1)
+  nu = 0
+  rho=0.5
+  
+  error=1;numerator=1
+  while ( error >= epsilon ) {
+    #First Step
+    A = 4*(Sigma1+kappa*Sigma2)+2*rho*((mu1-mu2)%*%t(mu1-mu2))
+    b = 4*(Sigma1 %*% Omega %*% mu1+
+    (kappa*(Sigma2 %*% Omega %*% mu2)))+
+    ((rho*(tr(Omega%*%(Sigma1-Sigma2)))+
+    rho*(t(mu1)%*%Omega%*%mu1)-
+    rho*(t(mu2)%*%Omega%*%mu2)+
+    (rho-nu))[1,1])*(mu1-mu2)
+    del<-delta
+    #delta=QuadLasso(A,b)
+    out=glmnet(A%^%(1/2),(A%^%(-1/2))%*%b)
+    delta=coef(out,s=lambda2)[-1]
+    
+    #Second Step
+    D = 4*(1+gamma)*(Sigma1%*%Omega%*%Sigma1+
+    kappa*(Sigma2%*%Omega%*%Sigma2))+
+    2*gamma*(tr(Omega%*%Sigma1)*Sigma1+
+    (kappa*tr(Omega%*%Sigma2)*Sigma2))+
+    4*sym(Sigma1%*%(Omega%*%mu1-delta)%*% t(mu1)+
+    kappa*(Sigma2%*%(Omega%*%mu2-delta)%*%t(mu2)))
+    Om<-Omega
+    Omega = S(Omega-(D/tau),lambda1/tau)
+    
+    #Third Step
+    M = -(t(mu1)%*%Omega%*%mu1)+(t(mu2)%*%Omega%*%mu2)+
+    2*(t(mu1-mu2)%*%delta)-tr(Omega%*%(Sigma1-Sigma2))
+    nuo<-nu
+    nu = nu+rho*(M-1)
+    
+    error=max(rho*norm(as.vector((delta-del)),"2"),
+    rho*norm(as.vector(Omega-Om),"2"),abs(nu-nuo)/rho)
+    if(error>50){warning("did not converge")}
+    numerator=numerator+1;if(numerator>1000)break()
+  }
+  
+  L1 = 2*(1+gamma)*tr(Omega%*%Sigma1%*%Omega%*%Sigma1)+
+  gamma*(tr(Omega%*%Sigma1))^2+
+  4*t(Omega%*%mu1-delta)%*%Sigma1%*%(Omega%*%mu1-delta)
+  
+  L2 = 2*(1+gamma)*tr(Omega%*%Sigma2%*%Omega%*%Sigma2)+
+  gamma*(tr(Omega%*%Sigma2))^2+
+  4*t(Omega%*%mu2-delta)%*%Sigma2%*%(Omega%*%mu2-delta)
+  
+  t=optimize(Threshold,c(0,1))$minimum
+  
+  c=(1-t)*(tr(Omega%*%Sigma1)+(t(mu1)%*%Omega%*%mu1)-
+  2*(t(mu1)%*%delta))+t*(tr(Omega%*%Sigma2)+
+  (t(mu2)%*%Omega%*%mu2)-2*(t(mu2)%*%delta))
+  
+  return(list(Omega,delta,nu,c,M,L1,L2))
+}
+```
+
+
+```{r}
+#QUADRO
+
+#Required Packages
+library(PopED) # a Package for "isfield" function
+
+#QUADRO
+QUADRO<-function(x,y,xtets,lambda1=0,lambda2=0,
+        Dist="unkhown",quadro0=0,para=NULL){
+
+  
+  if(!isfield(para,'epsilon')){
+    para$epsilon=1e-5
+  }
+   
+   xy=stat(x,y,Dist,quadro0,para)
+   d=xy[1][[1]]
+   n1=xy[2][[1]]
+   n2=xy[3][[1]]
+   n=xy[4][[1]]
+   mu1=xy[5][[1]]
+   mu2=xy[6][[1]]
+   Sigma1=xy[7][[1]]
+   Sigma2=xy[8][[1]]
+   gamma=xy[9][[1]]
+  
+  para$d = d
+  para$Dist=Dist
+  para$gamma=gamma
+  para$lambda1=lambda1
+  para$lambda2=lambda2
+   
+  pi=n1/(n1+n2)
+  kappa=pi/(1-pi)
+  para$pi=pi
+  para$kappa=kappa
+ 
+  
+  Od=quadroCore(mu1,mu2,Sigma1,Sigma2,para)
+  Omega=Od[1][[1]]
+  delta=Od[2][[1]]
+  nu=od[3][[1]]
+  c=od[4][[1]]
+  M=od[5][[1]]
+  L1=od[6][[1]]
+  L2=od[7][[1]]
+
+  Train = diag(x%*%Omega%*%t(x))-
+  2*x%*%delta-rep(c,dim(x)[1]) > 0
+  
+  TrianError = mean(Train!=(y-1))
+  
+  RayleighQuotient=(M^2)/(L1+kappa*L2)
+  
+  yhat = diag(xtest%*%Omega%*%t(xtest))-
+  2*(xtest%*%delta)-rep(c,dim(xtest)[1]) >0
+
+  TestError = mean (yhat!=ytest)
+  
+  fit=c()
+  fit$Distibution=Dist
+  fit$yhat
+  fit$RayleighQuotient=RayleighQuotient
+  fit$delta=delta
+  fit$Omega=Omega
+  fit$TrainError=TrainError
+  fit$TestError=TestError
+  fit$para=para
+  
+  return(fit)
+}
+
+```
+
+
+
+
