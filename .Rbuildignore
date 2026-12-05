@@ -1,0 +1,16 @@
+^\.git$
+^\.gitignore$
+^\.Rproj\.user$
+^\.venv$
+^private$
+^quadro$
+^docs$
+^examples$
+^tests$
+^build$
+^dist$
+^.*\.tar\.gz$
+^.*\.zip$
+^pyproject\.toml$
+^uv\.lock$
+^README\.md$

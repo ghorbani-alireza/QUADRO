@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quadro"
+version = "0.1.0"
+description = "Sparse quadratic dimension reduction via Rayleigh quotient optimization"
+readme = "README.md"
+authors = [{name = "Alireza Ghorbani", email = "alireza.ghorbani@lmu.de"}]
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+]
+
+[tool.setuptools]
+packages = ["quadro"]
+
+[dependency-groups]
+dev = ["pytest>=8"]

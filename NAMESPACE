@@ -1,0 +1,6 @@
+# Generated manually for this package.
+export(QUADRO)
+export(quadro_core)
+export(quadro_moments)
+export(simulate_quadro_data)
+S3method(predict, quadro)

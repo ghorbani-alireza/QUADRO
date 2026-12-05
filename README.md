@@ -1,7 +1,80 @@
-# Classification for High-Dimensional Data Using Rayleigh Quotient Optimization
+# QUADRO
 
-This repository contains all the code for the simulation study and real data analysis comparing multiple high dimensional classification methods introduced in the paper “QUADRO: A Supervised Dimension Reduction Method Via Rayleigh Quotient Optimization (2016)” which can be found [here](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4712455/).
+**QUADRO** (Quadratic Dimension Reduction via Rayleigh Optimization) is a
+sparse quadratic classification method for high-dimensional data. This
+repository provides independent **Python** and **R** implementations of the
+method.
 
-**Abstract:** We propose a novel Rayleigh quotient based sparse quadratic dimension reduction method—named QUADRO (Quadratic Dimension Reduction via Rayleigh Optimization)—for analyzing high-dimensional data. Unlike in the linear setting where Rayleigh quotient optimization coincides with classification, these two problems are very different under nonlinear settings. In this paper, we clarify this difference and show that Rayleigh quotient optimization may be of independent scientific interests. One major challenge of Rayleigh quotient optimization is that the variance of quadratic statistics involves all fourth cross-moments of predictors, which are infeasible to compute for high-dimensional applications and may accumulate too many stochastic errors. This issue is resolved by considering a family of elliptical models. Moreover, for heavy-tail distributions, robust estimates of mean vectors and covariance matrices are employed to guarantee uniform convergence in estimating non-polynomially many parameters, even though only the fourth moments are assumed. Methodologically, QUADRO is based on elliptical models which allow us to formulate the Rayleigh quotient maximization as a convex optimization problem. Computationally, we propose an efficient linearized augmented Lagrangian method to solve the constrained optimization problem. Theoretically, we provide explicit rates of convergence in terms of Rayleigh quotient under both Gaussian and general elliptical models. Thorough numerical results on both synthetic and real datasets are also provided to back up our theoretical results.
+> This is a recreation of the method introduced by Fan et al. based on the
+> algorithm. It is not the authors' original MATLAB code and is not affiliated
+> with the original authors.
 
-**Key words and phrases:** Classification, dimension reduction, quadratic discriminant analysis, Rayleigh quotient, oracle inequality
+**Reference:** Fan, J., Feng, Y., & Tong, X. (2015). *Quadratic dimension
+reduction via Rayleigh quotient optimization*. Statistica Sinica.
+<https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4712455/>
+
+## Install
+
+### Python
+
+```bash
+pip install "git+https://github.com/ghorbani-alireza/QUADRO.git"
+```
+
+With `uv`:
+
+```bash
+uv add "quadro @ git+https://github.com/ghorbani-alireza/QUADRO.git"
+```
+
+### R
+
+```r
+install.packages("devtools")
+devtools::install_github("ghorbani-alireza/QUADRO")
+```
+
+## Python usage
+
+```python
+import numpy as np
+from quadro import QUADROClassifier
+
+rng = np.random.default_rng(1)
+X = rng.normal(size=(200, 8))
+y = (X[:, 0] ** 2 + X[:, 1] - X[:, 2] > 0).astype(int)
+
+model = QUADROClassifier(lambda_quadratic=0.1, lambda_linear=0.1)
+model.fit(X, y)
+print(model.predict(X[:5]))
+print(model.predict_proba(X[:5]))
+```
+
+The Python estimator follows the scikit-learn API and supports the Gaussian
+model (`robust=False, gamma=0`) and the elliptical model with robust moments
+(`robust=True`). Two solvers are available: `solver="admm"` and
+`solver="linearized_alm"`.
+
+## R usage
+
+```r
+library(QUADRO)
+
+sim <- simulate_quadro_data(n = 100, p = 8, s0 = 2)
+fit <- QUADRO(sim$x, sim$y, sim$xtest, sim$ytest)
+mean(predict(fit, sim$xtest) != sim$ytest)
+```
+
+The R package exposes `QUADRO()`, `quadro_moments()`, `quadro_core()`,
+`simulate_quadro_data()`, and an S3 `predict()` method.
+
+## Repository layout
+
+- `quadro/`: Python package.
+- `R/`, `man/`, `DESCRIPTION`, `NAMESPACE`: R package.
+- `pyproject.toml`: Python packaging configuration.
+- `*.rmd`: original study documents retained for reference.
+
+## License
+
+MIT. The method and its published algorithm are credited to Fan et al. (2015).

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# R
+.Rproj.user/
+*.Rproj
+*.tar.gz
+*.Rcheck/
+
+# Archives are kept locally only; they are not distributed.
+private/
+*.zip
