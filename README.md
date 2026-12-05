@@ -1,21 +1,20 @@
 # QUADRO
 
 **QUADRO** (Quadratic Dimension Reduction via Rayleigh Optimization) is a
-sparse quadratic classification method for high-dimensional data. This
-repository provides independent **Python** and **R** implementations of the
-method.
+sparse quadratic classification method for high-dimensional data.
+
+This repository contains a **Python** implementation of the method, together
+with the original author archive kept locally in an ignored folder.
 
 > This is a recreation of the method introduced by Fan et al. based on the
-> algorithm. It is not the authors' original MATLAB code and is not affiliated
-> with the original authors.
+> algorithm. It is not the authors' original code and is not affiliated with
+> the original authors.
 
 **Reference:** Fan, J., Feng, Y., & Tong, X. (2015). *Quadratic dimension
 reduction via Rayleigh quotient optimization*. Statistica Sinica.
 <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4712455/>
 
 ## Install
-
-### Python
 
 ```bash
 pip install "git+https://github.com/ghorbani-alireza/QUADRO.git"
@@ -27,14 +26,7 @@ With `uv`:
 uv add "quadro @ git+https://github.com/ghorbani-alireza/QUADRO.git"
 ```
 
-### R
-
-```r
-install.packages("devtools")
-devtools::install_github("ghorbani-alireza/QUADRO")
-```
-
-## Python usage
+## Usage
 
 ```python
 import numpy as np
@@ -50,30 +42,19 @@ print(model.predict(X[:5]))
 print(model.predict_proba(X[:5]))
 ```
 
-The Python estimator follows the scikit-learn API and supports the Gaussian
-model (`robust=False, gamma=0`) and the elliptical model with robust moments
+The estimator follows the scikit-learn API and supports the Gaussian model
+(`robust=False, gamma=0`) and the elliptical model with robust moments
 (`robust=True`). Two solvers are available: `solver="admm"` and
 `solver="linearized_alm"`.
-
-## R usage
-
-```r
-library(QUADRO)
-
-sim <- simulate_quadro_data(n = 100, p = 8, s0 = 2)
-fit <- QUADRO(sim$x, sim$y, sim$xtest, sim$ytest)
-mean(predict(fit, sim$xtest) != sim$ytest)
-```
-
-The R package exposes `QUADRO()`, `quadro_moments()`, `quadro_core()`,
-`simulate_quadro_data()`, and an S3 `predict()` method.
 
 ## Repository layout
 
 - `quadro/`: Python package.
-- `R/`, `man/`, `DESCRIPTION`, `NAMESPACE`: R package.
+- `tests/`: Python smoke tests.
 - `pyproject.toml`: Python packaging configuration.
-- `*.rmd`: original study documents retained for reference.
+- `legacy/`: historical R notes and study documents, kept for reference only.
+  They are not packaged and were not verified as part of this repository.
+- `private/`: local-only archives, ignored by Git.
 
 ## License
 
