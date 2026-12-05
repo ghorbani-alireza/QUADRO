@@ -7,7 +7,7 @@ Description: Independent R implementation of the QUADRO method introduced by
     sparse quadratic and linear discriminant directions by Rayleigh quotient
     optimization, following the published algorithm rather than the authors'
     original MATLAB code.
-License: MIT
+License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 3.6.0)
 Imports:

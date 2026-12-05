@@ -5,6 +5,7 @@
 ^private$
 ^quadro$
 ^docs$
+^.*\.pytest_cache$
 ^examples$
 ^tests$
 ^build$
