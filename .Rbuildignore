@@ -1,0 +1,8 @@
+^quadro$
+^pyproject\.toml$
+^private$
+^legacy$
+^tests/.*\.py$
+^.*\.zip$
+^.*\.pytest_cache$
+^LICENSE\.md$

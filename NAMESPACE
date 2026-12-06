@@ -1,0 +1,8 @@
+# Generated manually; keep in sync with R/ and man/.
+
+export(quadro)
+export(quadro_core)
+export(quadro_moments)
+export(simulate_quadro_data)
+S3method(print, quadro)
+S3method(predict, quadro)

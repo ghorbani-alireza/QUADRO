@@ -1,0 +1,16 @@
+Package: QUADRO
+Title: Quadratic Dimension Reduction via Rayleigh Optimization
+Version: 0.1.0
+Authors@R: person("Alireza", "Ghorbani",
+    email = "ghorbanialireza@outlook.com", role = c("aut", "cre"))
+Description: Independent implementation of the sparse quadratic dimension
+    reduction method of Fan, Feng, and Tong (2015).  Provides robust elliptical
+    moment estimates, the constrained L1 Rayleigh optimization with two
+    solvers, an analytic classification threshold, and calibrated
+    probabilities.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports:
+    stats
+RoxygenNote: 7.3.2
