@@ -15,6 +15,15 @@ reduction via Rayleigh quotient optimization*. Statistica Sinica.
 
 ## Install
 
+### R
+
+```r
+install.packages("devtools")
+devtools::install_github("ghorbani-alireza/QUADRO")
+```
+
+### Python
+
 ```bash
 pip install "git+https://github.com/ghorbani-alireza/QUADRO.git"
 ```
@@ -25,7 +34,35 @@ With `uv`:
 uv add "quadro @ git+https://github.com/ghorbani-alireza/QUADRO.git"
 ```
 
-## Usage
+## R usage
+
+```r
+library(QUADRO)
+
+sim <- simulate_quadro_data(n = 40, p = 5, s0 = 2, rho = 0.3, seed = 1)
+fit <- quadro(sim$x, sim$y, lambda_quadratic = 0.1, lambda_linear = 0.1,
+              max_iter = 100)
+
+# Predicted labels
+pred <- predict(fit, sim$xtest)
+
+# Calibrated class probabilities
+prob <- predict(fit, sim$xtest, type = "prob")
+
+# Decision values (positive => second class)
+score <- predict(fit, sim$xtest, type = "score")
+
+# Fit quality
+print(fit)
+```
+
+The R function mirrors the paper's API: `quadro()` fits robust elliptical moments
+and the sparse Rayleigh optimization; `predict()` returns labels, probabilities,
+or decision values. `quadro_core()` and `quadro_moments()` expose the low-level
+optimization and moment estimation, and `simulate_quadro_data()` generates
+two-class examples.
+
+## Python usage
 
 ```python
 import numpy as np
@@ -48,10 +85,10 @@ The estimator follows the scikit-learn API and supports the Gaussian model
 
 ## Repository layout
 
+- `R/`, `man/`, `DESCRIPTION`, `NAMESPACE`: R package.
 - `quadro/`: Python package.
 - `pyproject.toml`: Python packaging configuration.
-
-
+- `private/`: local-only archives, ignored by Git.
 ## License
 
 MIT. The method and its published algorithm are credited to Fan et al. (2015).
