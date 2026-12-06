@@ -28,12 +28,6 @@ devtools::install_github("ghorbani-alireza/QUADRO")
 pip install "git+https://github.com/ghorbani-alireza/QUADRO.git"
 ```
 
-With `uv`:
-
-```bash
-uv add "quadro @ git+https://github.com/ghorbani-alireza/QUADRO.git"
-```
-
 ## R usage
 
 ```r
@@ -88,7 +82,8 @@ The estimator follows the scikit-learn API and supports the Gaussian model
 - `R/`, `man/`, `DESCRIPTION`, `NAMESPACE`: R package.
 - `quadro/`: Python package.
 - `pyproject.toml`: Python packaging configuration.
-- `private/`: local-only archives, ignored by Git.
+
+
 ## License
 
 MIT. The method and its published algorithm are credited to Fan et al. (2015).

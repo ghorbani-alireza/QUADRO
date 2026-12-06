@@ -18,6 +18,3 @@ dependencies = [
 
 [tool.setuptools]
 packages = ["quadro"]
-
-[dependency-groups]
-dev = ["pytest>=8"]
