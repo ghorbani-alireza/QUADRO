@@ -3,8 +3,7 @@
 **QUADRO** (Quadratic Dimension Reduction via Rayleigh Optimization) is a
 sparse quadratic classification method for high-dimensional data.
 
-This repository contains a **Python** implementation of the method, together
-with the original author archive kept locally in an ignored folder.
+This repository contains **Python** and **R** implementations of the method.
 
 > This is a recreation of the method introduced by Fan et al. based on the
 > algorithm. It is not the authors' original code and is not affiliated with
@@ -50,11 +49,8 @@ The estimator follows the scikit-learn API and supports the Gaussian model
 ## Repository layout
 
 - `quadro/`: Python package.
-- `tests/`: Python smoke tests.
 - `pyproject.toml`: Python packaging configuration.
-- `legacy/`: historical R notes and study documents, kept for reference only.
-  They are not packaged and were not verified as part of this repository.
-- `private/`: local-only archives, ignored by Git.
+
 
 ## License
 

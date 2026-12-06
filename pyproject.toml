@@ -7,7 +7,7 @@ name = "quadro"
 version = "0.1.0"
 description = "Sparse quadratic dimension reduction via Rayleigh quotient optimization"
 readme = "README.md"
-authors = [{name = "Alireza Ghorbani", email = "alireza.ghorbani@lmu.de"}]
+authors = [{name = "Alireza Ghorbani", email = "ghorbanialireza@outlook.com"}]
 license = "MIT"
 requires-python = ">=3.10"
 dependencies = [
