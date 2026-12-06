@@ -9,14 +9,11 @@ dist/
 .ruff_cache/
 tests/
 test/
-
 # R
 .Rproj.user/
 *.Rproj
 *.tar.gz
 *.Rcheck/
-tests/
-test/
 
 # Archives are kept locally only; they are not distributed.
 private/
